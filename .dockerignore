@@ -1,0 +1,9 @@
+.venv
+venv
+.evn
+.git
+.pre-commit-config.yaml
+.devcontainer
+__pycache__/
+*.pyc
+.pytest_cache/

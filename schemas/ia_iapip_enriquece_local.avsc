@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "id_historico",
+      "type": "int"
+    },
+    {
+      "name": "id_archivo_ext",
+      "type": "string"
+    },
+    {
+      "name": "hash_archivo",
+      "type": "string"
+    },
+    {
+      "default": true,
+      "name": "persistencia",
+      "type": "boolean"
+    },
+    {
+      "default": {},
+      "name": "metadatos_origen",
+      "type": {
+        "type": "map",
+        "values": "string"
+      }
+    },
+    {
+      "default": {},
+      "name": "metadatos_ubicacion",
+      "type": {
+        "type": "map",
+        "values": "string"
+      }
+    },
+    {
+      "default": {},
+      "name": "metadatos_seguridad",
+      "type": {
+        "type": "map",
+        "values": "string"
+      }
+    },
+    {
+      "default": {
+        "diarizacion": null,
+        "peticiones": [],
+        "salida_ocr": null,
+        "texto_puro": null
+      },
+      "name": "salida_extra",
+      "type": {
+        "fields": [
+          {
+            "default": [],
+            "name": "peticiones",
+            "type": {
+              "items": "string",
+              "type": "array"
+            }
+          },
+          {
+            "default": null,
+            "name": "texto_puro",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "salida_ocr",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "diarizacion",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        ],
+        "name": "SalidaExtra",
+        "type": "record"
+      }
+    }
+  ],
+  "name": "Enriquecer",
+  "namespace": "iapip.avro",
+  "type": "record"
+}

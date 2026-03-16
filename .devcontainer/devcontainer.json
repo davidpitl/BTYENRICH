@@ -1,0 +1,132 @@
+{
+  "name": "BTYENRICH",
+  "build": {
+    "dockerfile": "Dockerfile.dev",
+    "context": "..",
+    "target": "builder",
+    "args": {
+      "UV_FLAGS": ""
+    }
+  },
+  "workspaceFolder": "/app",
+  "forwardPorts": [8001],
+  "remoteUser": "appuser",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+    "source=${localWorkspaceFolder}/../config,target=/app/config,type=bind,consistency=cached"
+  ],
+  "containerEnv": {
+    "TOPIC_SSII": "maia"
+  },
+  "postCreateCommand": "git config --global --add safe.directory /app && pre-commit install",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/app/.venv/bin/python",
+        "launch": {
+          "version": "0.2.0",
+          "configurations": [
+            {
+              "name": "BTYENRICH",
+              "type": "debugpy",
+              "request": "launch",
+              "module": "uvicorn",
+              "args": [
+                "src.BTYENRICH.server:app",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8001",
+              ],
+              "jinja": true,
+              "justMyCode": false
+            },
+            {
+              "name": "BTYENRICH[Kafka]",
+              "type": "debugpy",
+              "request": "launch",
+              "module": "src.BTYENRICH.kafka_consumer",
+              "args": [],
+              "jinja": true,
+              "justMyCode": false
+            }
+          ]
+        },
+        "tasks": {
+          "version": "2.0.0",
+          "tasks":[
+            {
+              "label": "Run Development Server",
+              "type": "shell",
+              "command": "uvicorn src.BTYENRICH.server:app --host 0.0.0.0 --port 8001 --reload",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              },
+              "group": {
+                "kind": "build",
+                "isDefault": true
+              }
+            },
+            {
+              "label": "Update Dependencies",
+              "type": "shell",
+              "command": "uv sync",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              }
+            },
+            {
+              "label": "Lint with Ruff",
+              "type": "shell",
+              "command": "ruff check src/",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              }
+            },
+            {
+              "label": "Format with Ruff",
+              "type": "shell",
+              "command": "ruff format src/",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              }
+            },
+            {
+              "label": "Pre-commit",
+              "type": "shell",
+              "command": "pre-commit run --all-files",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              }
+            },
+            {
+              "label": "Run Tests",
+              "type": "shell",
+              "command": "pytest",
+              "problemMatcher": [],
+              "presentation": {
+                "reveal": "always",
+                "panel": "new"
+              }
+            }
+          ]
+        }
+      },
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "fields": [
+    {
+      "default": null,
+      "name": "id_archivo_ext",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "id_historico",
+      "type": [
+        "null",
+        "int"
+      ]
+    },
+    {
+      "default": null,
+      "name": "sistema",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "subsistema",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "tipo",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "hash_archivo",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "name": "exito",
+      "type": "string"
+    },
+    {
+      "name": "fecha",
+      "type": "string"
+    },
+    {
+      "name": "mensaje",
+      "type": "string"
+    },
+    {
+      "default": null,
+      "name": "salida_extra",
+      "type": [
+        "null",
+        {
+          "fields": [
+            {
+              "default": [],
+              "name": "peticiones",
+              "type": {
+                "items": "string",
+                "type": "array"
+              }
+            },
+            {
+              "default": null,
+              "name": "texto_puro",
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            {
+              "default": null,
+              "name": "salida_ocr",
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            {
+              "default": null,
+              "name": "diarizacion",
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            {
+              "default": null,
+              "name": "prompts",
+              "type": [
+                "null",
+                {
+                  "items": {
+                    "type": "map",
+                    "values": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            }
+          ],
+          "name": "SalidaExtra",
+          "type": "record"
+        }
+      ]
+    }
+  ],
+  "name": "Notificar",
+  "namespace": "iapip.avro",
+  "type": "record"
+}

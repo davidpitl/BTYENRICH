@@ -1,0 +1,91 @@
+# Basado en https://github.com/astral-sh/uv-docker-example/blob/main/multistage.Dockerfile
+# Dos stages:
+# 1. Builder: Vale tanto para builder como para devcontainer, por eso se instalan algunas utilidades
+# 2. Final: Para construir la imagen para producción
+
+
+#
+#
+# Stage 1: Builder
+#
+#
+
+# OJO la versión de la imagen de python debe coincidir con la de uv
+FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
+
+# Por defecto prod, a no ser que desde devcontainer.json se pase la variable UV_FLAGS
+ARG UV_FLAGS="--no-dev"
+
+# Parámetros de uv, para que compile, no enlace y no descargue python (use el de la imagen)
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+ENV UV_PYTHON_DOWNLOADS=0
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gcc \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=src,target=src \
+    uv sync --frozen --no-install-project $UV_FLAGS
+
+COPY ../ /app
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen $UV_FLAGS
+
+# Instala utilidades básicas y pre-commit, omite Google SDK
+RUN groupadd -g 1000 appuser && \
+    useradd -u 1000 -g appuser -s /bin/bash -m appuser && \
+    pip install pre-commit && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+      git \
+      curl \
+      jq \
+      apt-transport-https \
+      ca-certificates \
+      gnupg && \
+    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] http://packages.cloud.google.com/apt cloud-sdk main" \
+      | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
+    curl https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+      | apt-key --keyring /usr/share/keyrings/cloud.google.gpg add - && \
+    apt-get update && \
+    apt-get install -y google-cloud-sdk && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+EXPOSE 8000
+
+
+#
+#
+# Stage 2: Final
+#
+#
+
+FROM python:3.12-slim-bookworm
+
+RUN groupadd -g 1000 appuser && \
+    useradd -u 1000 -g appuser -s /bin/bash -m appuser
+
+COPY --from=builder --chown=appuser:appuser /app /app
+
+WORKDIR /app
+
+ENV PATH="/app/.venv/bin:$PATH"
+ENV SSL_CERT_FILE="/etc/ssl/certs/ca-certificates.crt"
+ENV CURL_CA_BUNDLE="/etc/ssl/certs/ca-certificates.crt"
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["uvicorn", "src.BTYENRICH.server:app", "--host", "0.0.0.0", "--port", "8000"]

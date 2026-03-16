@@ -1,0 +1,26 @@
+# .pre-commit-config.yaml
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+    -   id: trailing-whitespace
+    -   id: end-of-file-fixer
+    -   id: check-yaml
+    -   id: check-added-large-files
+
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.11.6
+  hooks:
+    - id: ruff
+      args: [ --fix ]
+    - id: ruff-format
+
+-   repo: local
+    hooks:
+    -   id: detect-secrets-yaml
+        name: Detect secrets in YAML files
+        entry: python utils/check_yaml_secrets.py
+        language: python
+        files: \.(yaml|yml)$
+        exclude: ^(\.pre-commit-config\.yaml|config/config\.local\.template\.yaml|config/secrets\.local\.template\.yaml)$
+        additional_dependencies: [pyyaml]
